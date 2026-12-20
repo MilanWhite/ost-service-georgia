@@ -1,3 +1,4 @@
+import { enabledLanguages, getSiteLanguage } from "../../../src/config/languages";
 import { useEffect, useState } from "react";
 import RoundedButton from "../../RoundedButton";
 import { useForm } from "react-hook-form";
@@ -17,6 +18,10 @@ interface ContactInfo {
     message: string;
     language: string;
 }
+
+const [firstLanguage, ...otherLanguages] = enabledLanguages.map(
+    ({ name }) => name,
+);
 
 const schema = z.object({
     firstName: z
@@ -41,7 +46,7 @@ const schema = z.object({
         .string()
         .trim()
         .min(1, { message: "ContactPage.error_message_required" }),
-    language: z.enum(["georgian", "english", "russian"], {
+    language: z.enum([firstLanguage, ...otherLanguages], {
         errorMap: () => ({ message: "ContactPage.error_invalid_language" }),
     }),
 });
@@ -110,17 +115,6 @@ const postContactMessage = async (contactInfo: ContactInfo) => {
     }
 };
 
-const getContactLanguageFromSiteLanguage = (language?: string) => {
-    switch ((language ?? "en").split(/[-_]/)[0]) {
-        case "ka":
-            return "georgian" as const;
-        case "ru":
-            return "russian" as const;
-        default:
-            return "english" as const;
-    }
-};
-
 const getDefaultFormValues = (language: FormData["language"]): FormData => ({
     firstName: "",
     lastName: "",
@@ -135,9 +129,9 @@ const ContactUsFormStandalone = () => {
     const [contactError, setContactError] = useState<string | null>(null);
     const [isContactLoading, setIsContactLoading] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
-    const defaultLanguage = getContactLanguageFromSiteLanguage(
+    const defaultLanguage = getSiteLanguage(
         i18n.resolvedLanguage ?? i18n.language,
-    );
+    ).name;
     const defaultFormValues = getDefaultFormValues(defaultLanguage);
 
     const {
@@ -321,9 +315,12 @@ const ContactUsFormStandalone = () => {
                                 </ErrorText>
                             </div>
                         </div>
-                        <div className="sm:col-span-2">
+                        <div
+                            className="sm:col-span-2"
+                            hidden={enabledLanguages.length === 1}
+                        >
                             <label
-                                htmlFor="language"
+                                htmlFor="contact-language"
                                 className="block text-sm/6 font-semibold text-gray-900"
                             >
                                 {t("ContactPage.form_language_label")}
@@ -331,18 +328,14 @@ const ContactUsFormStandalone = () => {
                             <div className="mt-2.5 grid grid-cols-1">
                                 <select
                                     className="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pr-8 pl-3 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-primary sm:text-sm/6"
-                                    id="language"
+                                    id="contact-language"
                                     {...register("language")}
                                 >
-                                    <option value="english">
-                                        {t("language_option_english")}
-                                    </option>
-                                    <option value="georgian">
-                                        {t("language_option_georgian")}
-                                    </option>
-                                    <option value="russian">
-                                        {t("language_option_russian")}
-                                    </option>
+                                    {enabledLanguages.map(({ name }) => (
+                                        <option key={name} value={name}>
+                                            {t(`language_option_${name}`)}
+                                        </option>
+                                    ))}
                                 </select>
                                 <ChevronDownIcon
                                     aria-hidden="true"

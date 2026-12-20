@@ -2,11 +2,24 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
+import {
+    ENABLE_ENGLISH,
+    ENABLE_GEORGIAN,
+    ENABLE_RUSSIAN,
+    defaultLanguage,
+    enabledLanguages,
+    getSiteLanguage,
+} from "./config/languages";
+
+i18n.on("languageChanged", (language) => {
+    document.documentElement.lang = getSiteLanguage(language).code;
+});
+
 i18n.use(LanguageDetector).use(initReactI18next).init({
     debug: false,
     load: "languageOnly",
-    supportedLngs: ["en", "ru", "ka"],
-    fallbackLng: "en",
+    supportedLngs: enabledLanguages.map(({ code }) => code),
+    fallbackLng: defaultLanguage.code,
     detection: {
         order: [
             "querystring",
@@ -27,11 +40,11 @@ i18n.use(LanguageDetector).use(initReactI18next).init({
         },
     },
     resources: {
-        en: {
+        en: ENABLE_ENGLISH ? {
             translation: {
                 language_option_english: "English",
                 language_option_georgian: "Georgian",
-                language_option_russian: "Russian",
+                ...(ENABLE_RUSSIAN ? { language_option_russian: "Russian" } : {}),
                 HomePage: {
                     get_free_quote: "Get a Free Quote",
                     nav_home: "Home",
@@ -112,8 +125,8 @@ i18n.use(LanguageDetector).use(initReactI18next).init({
                         "We continually innovate our processes and leverage our global network to offer optimal solutions tailored to our clients' needs. Through dedication and professionalism, OST Service aims to become your trusted partner for all vehicle transportation and auction services.",
                 },
             },
-        },
-        ru: {
+        } : {},
+        ru: ENABLE_RUSSIAN ? {
             translation: {
                 language_option_english: "Английский",
                 language_option_georgian: "Грузинский",
@@ -202,12 +215,12 @@ i18n.use(LanguageDetector).use(initReactI18next).init({
                         "Мы постоянно совершенствуем процессы и используем международные связи, чтобы предложить клиентам лучшие решения. OST Service стремится стать вашим надёжным партнёром в сфере автоаукционов и логистики.",
                 },
             },
-        },
-        ka: {
+        } : {},
+        ka: ENABLE_GEORGIAN ? {
             translation: {
                 language_option_english: "ინგლისური",
                 language_option_georgian: "ქართული",
-                language_option_russian: "რუსული",
+                ...(ENABLE_RUSSIAN ? { language_option_russian: "რუსული" } : {}),
                 HomePage: {
                     get_free_quote: "მიიღეთ უფასო შეთავაზება",
                     nav_home: "მთავარი",
@@ -289,7 +302,7 @@ i18n.use(LanguageDetector).use(initReactI18next).init({
                         "ჩვენ მუდმივად ვაუმჯობესებთ ჩვენს პროცესებს და ვიყენებთ ჩვენს გლობალურ ქსელს, რათა შევთავაზოთ ოპტიმალური გადაწყვეტილებები, რომლებიც ჩვენი კლიენტების საჭიროებებზეა მორგებული. ერთგულებითა და პროფესიონალიზმით, OST Service ისახავს მიზნად გახდეს თქვენი სანდო პარტნიორი ავტომობილების ტრანსპორტირებისა და აუქციონის ყველა სერვისში.",
                 },
             },
-        },
+        } : {},
     },
     interpolation: {
         escapeValue: false,

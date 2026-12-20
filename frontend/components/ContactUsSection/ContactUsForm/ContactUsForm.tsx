@@ -27,27 +27,27 @@ const schema = z.object({
     firstName: z
         .string()
         .trim()
-        .min(1, { message: "ContactPage.error_first_name_required" }),
+        .min(1, { error: "ContactPage.error_first_name_required" }),
     lastName: z
         .string()
         .trim()
-        .min(1, { message: "ContactPage.error_last_name_required" }),
+        .min(1, { error: "ContactPage.error_last_name_required" }),
     email: z
         .string()
         .trim()
-        .email({ message: "ContactPage.error_invalid_email" }),
+        .email({ error: "ContactPage.error_invalid_email" }),
     phoneNumber: z
         .string()
         .trim()
         .regex(/^\+?[1-9]\d{6,14}$/, {
-            message: "ContactPage.error_invalid_phone",
+            error: "ContactPage.error_invalid_phone",
         }),
     message: z
         .string()
         .trim()
-        .min(1, { message: "ContactPage.error_message_required" }),
+        .min(1, { error: "ContactPage.error_message_required" }),
     language: z.enum([firstLanguage, ...otherLanguages], {
-        errorMap: () => ({ message: "ContactPage.error_invalid_language" }),
+        error: "ContactPage.error_invalid_language",
     }),
 });
 
